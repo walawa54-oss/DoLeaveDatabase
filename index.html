@@ -28,6 +28,7 @@
   input, select { width: 100%; padding: 11px; margin: 5px 0 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; background: #fff; }
   label { font-size: 13px; font-weight: 600; color: #475569; display: block; margin-top: 4px; }
   .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
 
   .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
   table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 650px; }
@@ -37,6 +38,7 @@
   .b-pending { background: #f59e0b; }
   .b-approved { background: #10b981; }
   .b-rejected { background: #ef4444; }
+  .b-past { background: #6366f1; }
 
   .auth-box { max-width: 480px; margin: 20px auto; }
   .tabs { display: flex; gap: 8px; margin-bottom: 18px; }
@@ -61,10 +63,11 @@
   .monthly-table .name-col { text-align: left; min-width: 150px; padding-left: 6px; }
   .monthly-table .type-col { min-width: 90px; }
   .monthly-table .holiday-cell { background: #ffff00 !important; }
+  .monthly-table .past-cell { background: #e0e7ff !important; }
   .monthly-table td { height: 22px; }
   .monthly-title { text-align: center; font-size: 15px; font-weight: 700; margin: 6px 0 10px; }
 
-  /* ====== OFFICIAL LEAVE APPLICATION FORM (A5 LANDSCAPE) ====== */
+  /* Official A5 Landscape Form */
   .official-form {
     width: 100%;
     max-width: 198mm;
@@ -75,48 +78,20 @@
     font-size: 11.5px;
     line-height: 1.35;
   }
-  .official-form .top-dots {
-    border-bottom: 1.5px dotted #000;
-    margin-bottom: 4px;
-  }
-  .official-form .form-title {
-    text-align: center;
-    font-size: 15px;
-    font-weight: 700;
-    text-decoration: underline;
-    margin: 2px 0 6px 0;
-  }
-  .official-table {
-    width: 100%;
-    border-collapse: collapse;
-    border: 1.5px solid #000;
-    table-layout: fixed;
-  }
-  .official-table td {
-    border: 1px solid #000;
-    padding: 4px 7px;
-    vertical-align: top;
-    font-size: 11.5px;
-    line-height: 1.3;
-    word-wrap: break-word;
-  }
+  .official-form .top-dots { border-bottom: 1.5px dotted #000; margin-bottom: 4px; }
+  .official-form .form-title { text-align: center; font-size: 15px; font-weight: 700; text-decoration: underline; margin: 2px 0 6px 0; }
+  .official-table { width: 100%; border-collapse: collapse; border: 1.5px solid #000; table-layout: fixed; }
+  .official-table td { border: 1px solid #000; padding: 4px 7px; vertical-align: top; font-size: 11.5px; line-height: 1.3; word-wrap: break-word; }
   .official-table td.col-half { width: 50%; }
   .official-table .bold { font-weight: 700; }
   .official-table .small { font-size: 10.5px; }
   .official-table .center { text-align: center; }
   .official-table .sign-space { height: 32px; }
   .official-table .sign-space-sm { height: 22px; }
-  .official-table .value-line {
-    font-weight: 700;
-    border-bottom: 1px dotted #000;
-    display: inline-block;
-    min-width: 55px;
-    text-align: center;
-    padding: 0 4px;
-  }
+  .official-table .value-line { font-weight: 700; border-bottom: 1px dotted #000; display: inline-block; min-width: 55px; text-align: center; padding: 0 4px; }
 
   @media (max-width: 700px) {
-    .grid-2 { grid-template-columns: 1fr; gap: 0; }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; gap: 0; }
     .header h1 { font-size: 15px; }
     .container { padding: 8px; margin: 8px auto; }
     .card { padding: 14px; }
@@ -132,10 +107,7 @@
   @media print {
     body * { visibility: hidden; }
     #printArea, #printArea * { visibility: visible; }
-    #printArea {
-      position: absolute; left: 0; top: 0; width: 100%;
-      padding: 0; margin: 0; background: #fff;
-    }
+    #printArea { position: absolute; left: 0; top: 0; width: 100%; padding: 0; margin: 0; background: #fff; }
     .no-print { display: none !important; }
   }
 </style>
@@ -170,7 +142,6 @@
       <input id="sDocName" required>
       <label>05. මුල් පත්වීමේ දිනය</label>
       <input id="sAppointDate" type="date" required>
-
       <div class="grid-2">
         <div>
           <label>06. තනතුර</label>
@@ -186,7 +157,6 @@
           <input id="sDepartment" placeholder="උදා: වලව් කලාපය" required>
         </div>
       </div>
-
       <label>08. Profile Picture</label>
       <input id="sPhoto" type="file" accept="image/*" required>
       <label>මුරපදය</label>
@@ -214,6 +184,7 @@
   <div class="container">
     <!-- ===== ADMIN VIEW ===== -->
     <div id="adminView" class="hidden">
+      <!-- 1. Employees -->
       <div id="adminSectionUsers" class="admin-section">
         <div class="card">
           <h3>👥 නව සේවක Signup අනුමත කිරීම</h3>
@@ -235,6 +206,61 @@
         </div>
       </div>
 
+      <!-- 2. Past Leaves (NEW) -->
+      <div id="adminSectionPast" class="admin-section hidden">
+        <div class="card">
+          <h3>📆 සේවකයන්ගේ ඉකුත් (පැරණි) නිවාඩු වර්ෂය අනුව ඇතුළත් කිරීම</h3>
+          <p class="hint">එක් එක් සේවකයාට පෙර වර්ෂවල ලබාගත් නිවාඩු මෙතැනින් වෙන වෙනම ඇතුළත් කරන්න.</p>
+          <div class="grid-3">
+            <div>
+              <label>සේවකයා තෝරන්න</label>
+              <select id="pastUserId" onchange="renderPastLeaves()"></select>
+            </div>
+            <div>
+              <label>වර්ෂය</label>
+              <input id="pastYear" type="number" value="${new Date().getFullYear()}" min="2000" max="2100" onchange="renderPastLeaves()">
+            </div>
+            <div>
+              <label>නිවාඩු වර්ගය</label>
+              <select id="pastType"></select>
+            </div>
+          </div>
+          <div class="grid-3">
+            <div>
+              <label>දින ගණන</label>
+              <input id="pastDays" type="number" step="0.5" min="0.5" placeholder="උදා: 5">
+            </div>
+            <div>
+              <label>අදාළ දිනය (අවශ්‍ය නම්)</label>
+              <input id="pastDate" type="date">
+            </div>
+            <div>
+              <label>හේතුව / සටහන</label>
+              <input id="pastReason" placeholder="උදා: වාර්ෂික නිවාඩු">
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="addPastLeave()">➕ ඉකුත් නිවාඩුව එකතු කරන්න</button>
+
+          <hr style="margin:20px 0; border:none; border-top:1px solid #e2e8f0;">
+
+          <h4>📊 වර්ෂය අනුව සාරාංශය</h4>
+          <div id="pastSummary" class="stats" style="margin-bottom:18px;"></div>
+
+          <h4>📋 ඇතුළත් කළ ඉකුත් නිවාඩු ලැයිස්තුව</h4>
+          <div class="table-wrap mobile-cards">
+            <table>
+              <thead>
+                <tr>
+                  <th>වර්ෂය</th><th>දිනය</th><th>වර්ගය</th><th>දින ගණන</th><th>හේතුව</th><th>ක්‍රියාව</th>
+                </tr>
+              </thead>
+              <tbody id="pastLeavesTbl"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Holidays -->
       <div id="adminSectionHolidays" class="admin-section hidden">
         <div class="card">
           <h3>🎉 රජයේ නිවාඩු දින</h3>
@@ -253,6 +279,7 @@
         </div>
       </div>
 
+      <!-- 4. Monthly Report -->
       <div id="adminSectionReport" class="admin-section hidden">
         <div class="card">
           <h3>📅 මාසික නිවාඩු වාර්තාව</h3>
@@ -288,8 +315,13 @@
           <div id="myProfile"></div>
         </div>
         <div class="card">
-          <h3>📊 නිවාඩු ශේෂය</h3>
+          <h3>📊 නිවාඩු ශේෂය (වර්තමාන වර්ෂය)</h3>
           <div id="myBalances" class="stats"></div>
+        </div>
+        <div class="card">
+          <h3>📆 මගේ ඉකුත් නිවාඩු (වර්ෂ අනුව)</h3>
+          <div id="myPastSummary" class="stats"></div>
+          <div id="myPastTblWrap" class="table-wrap mobile-cards" style="margin-top:12px;"></div>
         </div>
       </div>
 
@@ -408,17 +440,25 @@
 <div id="printArea" class="hidden"></div>
 
 <script>
-/* ================= DATA ================= */
-const DB_KEY = 'leave_app_db_v9';
-let db = JSON.parse(localStorage.getItem(DB_KEY)) || {
-  users: [],
-  leaveTypes: [
-    { id: 1, name: 'සාමාන්‍ය නිවාඩු', code: 'C/L', max: 12 },
-    { id: 2, name: 'අසනීප නිවාඩු', code: 'S/L', max: 14 },
-    { id: 3, name: 'උපයාගත් නිවාඩු', code: 'V/L', max: 15 }
-  ],
-  requests: [], holidays: [], currentUserId: null
-};
+/* ================= DATA & MIGRATION ================= */
+const DB_KEY = 'leave_app_db_v10';
+let db = JSON.parse(localStorage.getItem(DB_KEY));
+if (!db) {
+  const old = JSON.parse(localStorage.getItem('leave_app_db_v9'));
+  db = old || {
+    users: [],
+    leaveTypes: [
+      { id: 1, name: 'සාමාන්‍ය නිවාඩු', code: 'C/L', max: 12 },
+      { id: 2, name: 'අසනීප නිවාඩු', code: 'S/L', max: 14 },
+      { id: 3, name: 'උපයාගත් නිවාඩු', code: 'V/L', max: 15 }
+    ],
+    requests: [], holidays: [], currentUserId: null
+  };
+  if (!db.pastLeaves) db.pastLeaves = [];
+  save();
+}
+if (!db.pastLeaves) db.pastLeaves = [];
+
 function save() { localStorage.setItem(DB_KEY, JSON.stringify(db)); }
 
 if (!db.users.find(u => u.phone === '0700000000')) {
@@ -432,7 +472,7 @@ if (!db.users.find(u => u.phone === '0700000000')) {
   save();
 }
 
-/* ================= LEAVE DAYS ================= */
+/* ================= HELPERS ================= */
 function isHoliday(ds) { return !!db.holidays.find(h => h.date === ds); }
 function countLeaveDays(startStr, endStr) {
   const start = new Date(startStr + 'T00:00:00');
@@ -447,15 +487,9 @@ function countLeaveDays(startStr, endStr) {
   }
   return count;
 }
-
-/* ================= DYNAMIC PAGE SIZE ================= */
 function setPrintPageSize(sizeStr) {
   let s = document.getElementById('dynamicPageStyle');
-  if (!s) {
-    s = document.createElement('style');
-    s.id = 'dynamicPageStyle';
-    document.head.appendChild(s);
-  }
+  if (!s) { s = document.createElement('style'); s.id = 'dynamicPageStyle'; document.head.appendChild(s); }
   s.textContent = `@page { size: ${sizeStr}; margin: 6mm; }`;
 }
 
@@ -496,11 +530,12 @@ function doLogin(e) {
 }
 function logout() { db.currentUserId = null; save(); location.reload(); }
 
-/* ================= MOBILE NAVIGATION ================= */
+/* ================= NAVIGATION ================= */
 function renderMobileNav(role) {
   if (role === 'admin') {
     mobileNav.innerHTML = `
       <button onclick="showTab('users')" class="active" id="tabUsers">👥 සේවකයන්</button>
+      <button onclick="showTab('past')" id="tabPast">📆 ඉකුත් නිවාඩු</button>
       <button onclick="showTab('holidays')" id="tabHolidays">🎉 නිවාඩු දින</button>
       <button onclick="showTab('report')" id="tabReport">📅 මාසික වාර්තාව</button>
     `;
@@ -517,13 +552,16 @@ function renderMobileNav(role) {
   }
 }
 function showTab(tab) {
-  if (tab === 'users' || tab === 'holidays' || tab === 'report') {
-    ['users','holidays','report'].forEach(t => {
+  const adminTabs = ['users','past','holidays','report'];
+  const empTabs = ['profile','apply','history'];
+  if (adminTabs.includes(tab)) {
+    adminTabs.forEach(t => {
       document.getElementById('adminSection'+t.charAt(0).toUpperCase()+t.slice(1)).classList.toggle('hidden', t !== tab);
       document.getElementById('tab'+t.charAt(0).toUpperCase()+t.slice(1))?.classList.toggle('active', t === tab);
     });
-  } else if (tab === 'profile' || tab === 'apply' || tab === 'history') {
-    ['profile','apply','history'].forEach(t => {
+    if (tab === 'past') renderPastLeaves();
+  } else if (empTabs.includes(tab)) {
+    empTabs.forEach(t => {
       document.getElementById('empSection'+t.charAt(0).toUpperCase()+t.slice(1)).classList.toggle('hidden', t !== tab);
       document.getElementById('tab'+t.charAt(0).toUpperCase()+t.slice(1))?.classList.toggle('active', t === tab);
     });
@@ -542,7 +580,7 @@ function showApp() {
     adminView.classList.remove('hidden');
     approverView.classList.remove('hidden');
     renderMobileNav('admin');
-    renderAdmin(); renderApprover(); renderHolidays();
+    renderAdmin(); renderApprover(); renderHolidays(); renderPastLeaves();
   } else if (user.role === 'approver') {
     approverView.classList.remove('hidden');
     renderMobileNav('approver');
@@ -554,7 +592,7 @@ function showApp() {
   }
 }
 
-/* ================= ADMIN RENDERING ================= */
+/* ================= ADMIN: USERS ================= */
 function renderAdmin() {
   const pending = db.users.filter(u => u.status === 'pending');
   pendingUsersTbl.innerHTML = pending.map(u => `
@@ -586,21 +624,142 @@ function renderAdmin() {
       <td data-label="අංශය">${u.department}</td>
       <td data-label="Role"><span class="badge b-approved">${u.role}</span></td>
       <td data-label="ක්‍රියාව">
-        <div style="display:flex; gap:6px;">
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
           <button class="btn btn-primary btn-sm" onclick="viewProfile(${u.id})">👁️ View</button>
           <button class="btn btn-warn btn-sm" onclick="openEditUser(${u.id})">✏️ Edit</button>
+          <button class="btn btn-sm" style="background:#6366f1;color:#fff;" onclick="openPastForUser(${u.id})">📆 ඉකුත්</button>
         </div>
       </td>
     </tr>
   `).join('');
 }
 
-function approveUser(id) { const u = db.users.find(x=>x.id===id); if(u){u.status='approved'; save(); renderAdmin();} }
+function approveUser(id) { const u = db.users.find(x=>x.id===id); if(u){u.status='approved'; save(); renderAdmin(); renderPastLeaves();} }
 function rejectUser(id) { if(!confirm('ඉවත් කරන්නද?')) return; db.users = db.users.filter(x=>x.id!==id); save(); renderAdmin(); }
 
+/* ================= ADMIN: PAST LEAVES (NEW) ================= */
+function openPastForUser(id) {
+  showTab('past');
+  pastUserId.value = id;
+  renderPastLeaves();
+}
+
+function renderPastLeaves() {
+  // Populate employee dropdown
+  const staff = db.users.filter(u => u.status === 'approved' && u.role !== 'admin');
+  const curSel = pastUserId.value;
+  pastUserId.innerHTML = staff.map(u => `<option value="${u.id}">${u.name} (${u.phone})</option>`).join('');
+  if (curSel && staff.find(u => u.id == curSel)) pastUserId.value = curSel;
+
+  // Populate leave types
+  pastType.innerHTML = db.leaveTypes.map(lt => `<option value="${lt.id}">${lt.name} (${lt.code})</option>`).join('');
+
+  if (!staff.length) {
+    pastSummary.innerHTML = '<div style="color:#64748b">සේවකයන් නොමැත</div>';
+    pastLeavesTbl.innerHTML = '';
+    return;
+  }
+
+  const uid = +pastUserId.value;
+  const selectedYear = +pastYear.value;
+  const u = db.users.find(x => x.id === uid);
+  const allPast = db.pastLeaves.filter(p => p.userId === uid);
+
+  // Group by year summary
+  const byYear = {};
+  allPast.forEach(p => {
+    byYear[p.year] = (byYear[p.year] || 0) + Number(p.days);
+  });
+  // Also include approved requests by year
+  db.requests.filter(r => r.userId === uid && r.status === 'approved').forEach(r => {
+    const y = new Date(r.start).getFullYear();
+    byYear[y] = (byYear[y] || 0) + Number(r.days);
+  });
+
+  const years = Object.keys(byYear).sort((a,b)=>b-a);
+  pastSummary.innerHTML = years.length
+    ? years.map(y => `<div class="stat-box"><b>${byYear[y]}</b>දින<br>${y} වර්ෂය</div>`).join('')
+    : '<div style="color:#64748b">දත්ත නොමැත</div>';
+
+  // Filter table by selected year
+  const filtered = allPast.filter(p => !selectedYear || p.year === selectedYear).sort((a,b)=>b.id-a.id);
+  pastLeavesTbl.innerHTML = filtered.map(p => {
+    const lt = db.leaveTypes.find(t => t.id === p.typeId);
+    return `<tr>
+      <td data-label="වර්ෂය">${p.year}</td>
+      <td data-label="දිනය">${p.date || '—'}</td>
+      <td data-label="වර්ගය">${lt ? lt.name : '-'} (${lt ? lt.code : ''})</td>
+      <td data-label="දින ගණන">${p.days}</td>
+      <td data-label="හේතුව">${p.reason || '—'}</td>
+      <td data-label="ක්‍රියාව"><button class="btn btn-danger btn-sm" onclick="delPastLeave(${p.id})">🗑 ඉවත්</button></td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="6" style="text-align:center">මෙම වර්ෂයට ඉකුත් නිවාඩු ඇතුළත් කර නැත</td></tr>';
+}
+
+function addPastLeave() {
+  const uid = +pastUserId.value;
+  const year = +pastYear.value;
+  const typeId = +pastType.value;
+  const days = parseFloat(pastDays.value);
+  const date = pastDate.value || '';
+  const reason = pastReason.value.trim();
+
+  if (!uid || !year || !typeId || !days || days <= 0) {
+    alert('සේවකයා, වර්ෂය, නිවාඩු වර්ගය සහ දින ගණන නිවැරදිව ඇතුළත් කරන්න!');
+    return;
+  }
+
+  db.pastLeaves.push({
+    id: Date.now(), userId: uid, year, typeId, days, date, reason
+  });
+
+  // If past leave is for current year, also update used balance
+  const curYear = new Date().getFullYear();
+  if (year === curYear) {
+    const u = db.users.find(x => x.id === uid);
+    if (u) u.used[typeId] = (u.used[typeId] || 0) + days;
+  }
+
+  save();
+  pastDays.value = '';
+  pastDate.value = '';
+  pastReason.value = '';
+  renderPastLeaves();
+  renderEmployee();
+}
+
+function delPastLeave(id) {
+  if (!confirm('මෙම ඉකුත් නිවාඩු වාර්තාව ඉවත් කරන්නද?')) return;
+  const item = db.pastLeaves.find(p => p.id === id);
+  if (!item) return;
+  const curYear = new Date().getFullYear();
+  if (item.year === curYear) {
+    const u = db.users.find(x => x.id === item.userId);
+    if (u) u.used[item.typeId] = Math.max(0, (u.used[item.typeId] || 0) - item.days);
+  }
+  db.pastLeaves = db.pastLeaves.filter(p => p.id !== id);
+  save();
+  renderPastLeaves();
+  renderEmployee();
+}
+
+/* ================= PROFILE & EDIT ================= */
 function viewProfile(id) {
   const u = db.users.find(x=>x.id===id);
   const reqs = db.requests.filter(r=>r.userId===u.id).slice().reverse();
+  const past = db.pastLeaves.filter(p=>p.userId===u.id);
+
+  // Year summary
+  const byYear = {};
+  past.forEach(p => { byYear[p.year] = (byYear[p.year]||0) + Number(p.days); });
+  reqs.filter(r=>r.status==='approved').forEach(r => {
+    const y = new Date(r.start).getFullYear();
+    byYear[y] = (byYear[y]||0) + Number(r.days);
+  });
+  const pastYearsHtml = Object.keys(byYear).sort((a,b)=>b-a).map(y =>
+    `<div class="stat-box"><b>${byYear[y]}</b>දින<br>${y} වර්ෂය</div>`
+  ).join('') || '<div style="color:#64748b">වාර්තා නොමැත</div>';
+
   profileModalContent.innerHTML = `
     <div style="display:flex; gap:18px; align-items:center; margin-bottom:18px; flex-wrap:wrap;">
       <img src="${u.photo||''}" class="avatar-lg">
@@ -616,13 +775,15 @@ function viewProfile(id) {
       <div><label>ලේඛන නම:</label><div>${u.docName}</div></div>
       <div><label>පත්වීමේ දිනය:</label><div>${u.appointDate}</div></div>
     </div>
-    <h4 style="color:#1e3a8a;">📊 නිවාඩු ශේෂය</h4>
+    <h4 style="color:#1e3a8a;">📊 වර්තමාන වර්ෂයේ නිවාඩු ශේෂය</h4>
     <div class="stats" style="margin-bottom:18px;">
       ${db.leaveTypes.map(lt => {
         const used = u.used[lt.id]||0, total = u.balances[lt.id]||lt.max;
         return `<div class="stat-box"><b>${total-used}</b>/${total} දින<br>${lt.name}</div>`;
       }).join('')}
     </div>
+    <h4 style="color:#1e3a8a;">📆 වර්ෂ අනුව මුළු නිවාඩු (ඉකුත් + වර්තමාන)</h4>
+    <div class="stats" style="margin-bottom:18px;">${pastYearsHtml}</div>
     <h4 style="color:#1e3a8a;">📋 නිවාඩු ඉල්ලුම්</h4>
     <div class="table-wrap mobile-cards">
       <table>
@@ -692,6 +853,7 @@ function delHoliday(date) { db.holidays = db.holidays.filter(h=>h.date!==date); 
 /* ================= EMPLOYEE ================= */
 function renderEmployee() {
   const u = db.users.find(x=>x.id===db.currentUserId);
+  if (!u) return;
   myProfile.innerHTML = `
     <div class="profile-flex" style="display:flex; gap:20px; align-items:center; margin-bottom:18px;">
       <img src="${u.photo}" class="avatar-lg">
@@ -714,6 +876,36 @@ function renderEmployee() {
     const used = u.used[lt.id]||0, total = u.balances[lt.id]||lt.max;
     return `<div class="stat-box"><b>${total-used}</b>/${total} දින<br>${lt.name}</div>`;
   }).join('');
+
+  // My Past Leaves by Year
+  const past = db.pastLeaves.filter(p=>p.userId===u.id);
+  const byYear = {};
+  past.forEach(p => { byYear[p.year] = (byYear[p.year]||0) + Number(p.days); });
+  db.requests.filter(r=>r.userId===u.id && r.status==='approved').forEach(r => {
+    const y = new Date(r.start).getFullYear();
+    byYear[y] = (byYear[y]||0) + Number(r.days);
+  });
+  myPastSummary.innerHTML = Object.keys(byYear).sort((a,b)=>b-a).map(y =>
+    `<div class="stat-box"><b>${byYear[y]}</b>දින<br>${y} වර්ෂය</div>`
+  ).join('') || '<div style="color:#64748b">දත්ත නොමැත</div>';
+
+  myPastTblWrap.innerHTML = past.length ? `
+    <table>
+      <thead><tr><th>වර්ෂය</th><th>දිනය</th><th>වර්ගය</th><th>දින ගණන</th><th>හේතුව</th></tr></thead>
+      <tbody>
+        ${past.sort((a,b)=>b.year-a.year).map(p => {
+          const lt = db.leaveTypes.find(t=>t.id===p.typeId);
+          return `<tr>
+            <td data-label="වර්ෂය">${p.year}</td>
+            <td data-label="දිනය">${p.date || '—'}</td>
+            <td data-label="වර්ගය">${lt.name}</td>
+            <td data-label="දින">${p.days}</td>
+            <td data-label="හේතුව">${p.reason || '—'}</td>
+          </tr>`;
+        }).join('')}
+      </tbody>
+    </table>` : '<div style="color:#64748b;font-size:13px;">ඉකුත් නිවාඩු වාර්තා නොමැත</div>';
+
   reqType.innerHTML = db.leaveTypes.map(lt => `<option value="${lt.id}">${lt.name} (${lt.code})</option>`).join('');
 
   const myReqs = db.requests.filter(r=>r.userId===u.id).slice().reverse();
@@ -745,9 +937,12 @@ function applyLeave(e) {
   const used = u.used[typeId]||0, total = u.balances[typeId];
   if (total-used < days) { reqMsg.textContent=`ශේෂය ප්‍රමාණවත් නැත! (ඉතිරි: ${total-used})`; return false; }
 
-  const yearUsedTotal = db.requests
-    .filter(r => r.userId===u.id && r.status==='approved' && new Date(r.start).getFullYear()===new Date(start).getFullYear())
-    .reduce((s,r)=>s+r.days, 0) + days;
+  const reqYear = new Date(start).getFullYear();
+  const pastYearSum = db.pastLeaves.filter(p=>p.userId===u.id && p.year===reqYear).reduce((s,p)=>s+Number(p.days),0);
+  const approvedReqSum = db.requests
+    .filter(r => r.userId===u.id && r.status==='approved' && new Date(r.start).getFullYear()===reqYear)
+    .reduce((s,r)=>s+r.days, 0);
+  const yearUsedTotal = pastYearSum + approvedReqSum + days;
 
   db.requests.push({
     id: Date.now(), userId: u.id, typeId, start, end, days,
@@ -794,7 +989,7 @@ function decide(id, status) {
   save(); renderApprover(); renderAdmin(); renderEmployee();
 }
 
-/* ================= OFFICIAL A5 LANDSCAPE LEAVE FORM PRINT ================= */
+/* ================= A5 LANDSCAPE PRINT SLIP ================= */
 function printSlip(reqId) {
   const r = db.requests.find(x=>x.id===reqId);
   const u = db.users.find(x=>x.id===r.userId);
@@ -804,23 +999,24 @@ function printSlip(reqId) {
   const endD = new Date(r.end + 'T00:00:00');
   const appD = new Date((u.appointDate || '2020-01-01') + 'T00:00:00');
 
-  const yearUsed = r.yearUsed || r.days;
+  const reqYear = startD.getFullYear();
+  const pastSum = db.pastLeaves.filter(p=>p.userId===u.id && p.year===reqYear).reduce((s,p)=>s+Number(p.days),0);
+  const approvedSum = db.requests
+    .filter(x => x.userId===u.id && x.status==='approved' && new Date(x.start).getFullYear()===reqYear)
+    .reduce((s,x)=>s+x.days, 0);
+  const yearUsed = r.yearUsed || (pastSum + approvedSum) || r.days;
   const mark = r.status === 'approved' ? '✔' : '';
 
-  // Force A5 LANDSCAPE page size
   setPrintPageSize('A5 landscape');
 
   printArea.innerHTML = `
     <div class="official-form">
       <div class="top-dots"></div>
       <div class="form-title">නිවාඩු ඉල්ලුම් පත්‍රය.</div>
-
       <table class="official-table">
-        <!-- Row 1 -->
         <tr>
           <td class="col-half">
-            <span class="small">නම</span><br>
-            <span class="bold">${u.name}</span>
+            <span class="small">නම</span><br><span class="bold">${u.name}</span>
           </td>
           <td class="col-half">
             <span class="small">මුල් පත්වීම දිනය</span>
@@ -829,8 +1025,6 @@ function printSlip(reqId) {
             &nbsp;දිනය <span class="value-line">${String(appD.getDate()).padStart(2,'0')}</span>
           </td>
         </tr>
-
-        <!-- Row 2 -->
         <tr>
           <td class="col-half">
             <span class="small">ඔබරා යන්නෙහි අත්සන් කිරීම සඳහා ඔබට ලබාදී ඇති අංකය</span><br>
@@ -841,20 +1035,15 @@ function printSlip(reqId) {
             <span class="bold">${startD.getFullYear()}.${String(startD.getMonth()+1).padStart(2,'0')}.${String(startD.getDate()).padStart(2,'0')}</span>
           </td>
         </tr>
-
-        <!-- Row 3 -->
         <tr>
           <td class="col-half">
-            <span class="small">තනතුර</span><br>
-            <span class="bold">${u.designation}</span>
+            <span class="small">තනතුර</span><br><span class="bold">${u.designation}</span>
           </td>
           <td class="col-half">
             <span class="small">නැවත සේවයට පැමිණෙන දිනය</span><br>
             <span class="bold">${endD.getFullYear()}.${String(endD.getMonth()+1).padStart(2,'0')}.${String(endD.getDate()).padStart(2,'0')}</span>
           </td>
         </tr>
-
-        <!-- Row 4 -->
         <tr>
           <td class="col-half">
             <span class="small">නිවාඩු ඉල්ලා සිටින දින ගණන</span><br>
@@ -863,12 +1052,9 @@ function printSlip(reqId) {
             &nbsp;&nbsp;මෙ. <span class="value-line">${mark}</span>
           </td>
           <td class="col-half">
-            <span class="small">නිවාඩු ඉල්ලීමට හේතුව</span><br>
-            <span class="bold">${r.reason || '—'}</span>
+            <span class="small">නිවාඩු ඉල්ලීමට හේතුව</span><br><span class="bold">${r.reason || '—'}</span>
           </td>
         </tr>
-
-        <!-- Row 5 -->
         <tr>
           <td class="col-half">
             <span class="small">පවත්නා වර්ෂයේ ලබාගත් නිවාඩු</span><br>
@@ -879,8 +1065,6 @@ function printSlip(reqId) {
             <div class="sign-space"></div>
           </td>
         </tr>
-
-        <!-- Row 6 -->
         <tr>
           <td class="col-half">
             <span class="small">ඉල්ලුම්කරු වෙනුවට වැඩ බැලීමට භාරකරු ලෙස වැඩ බලන නිලධාරී.</span><br>
@@ -893,8 +1077,6 @@ function printSlip(reqId) {
             <div class="center bold small">අධීක්ෂණ නිලධාරී</div>
           </td>
         </tr>
-
-        <!-- Row 7 -->
         <tr>
           <td class="col-half">
             <span class="small">නිවාඩු අනුමත කරනු ලැබේ / නොලැබේ</span>
@@ -908,8 +1090,6 @@ function printSlip(reqId) {
             <div class="bold small">නිවාඩු ලිපිකරු</div>
           </td>
         </tr>
-
-        <!-- Row 8 -->
         <tr>
           <td colspan="2">
             <span class="small">නිවාඩු කාලයෙන්දී ලිපිනය</span><br>
@@ -924,7 +1104,7 @@ function printSlip(reqId) {
   setTimeout(()=>printArea.classList.add('hidden'), 500);
 }
 
-/* ================= MONTHLY REPORT (A4 LANDSCAPE) ================= */
+/* ================= MONTHLY REPORT ================= */
 function loadMonthlyReport() {
   const y=+repYear.value, m=+repMonth.value;
   const daysInMonth = new Date(y, m, 0).getDate();
@@ -940,6 +1120,7 @@ function loadMonthlyReport() {
   let rowsHtml='';
   staffList.forEach((u, idx) => {
     const reqs = db.requests.filter(r => r.userId===u.id && r.status==='approved');
+    const pasts = db.pastLeaves.filter(p => p.userId===u.id && p.date);
     let cells='';
     for (let d=1; d<=daysInMonth; d++) {
       const ds = `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
@@ -947,11 +1128,23 @@ function loadMonthlyReport() {
       const wd = dateObj.getDay();
       const isOff = (wd===0||wd===6) || isHoliday(ds);
       let mark='';
+      let isPastCell = false;
+
+      // Check regular requests
       for (const r of reqs) {
         const s=new Date(r.start+'T00:00:00'), e=new Date(r.end+'T00:00:00'), cur=new Date(ds+'T00:00:00');
         if (cur>=s && cur<e) { const lt = db.leaveTypes.find(t=>t.id===r.typeId); mark = lt?lt.code:'L'; break; }
       }
-      cells += `<td class="${isOff?'holiday-cell':''}">${mark}</td>`;
+      // Check past leaves with matching date
+      if (!mark) {
+        const p = pasts.find(x => x.date === ds);
+        if (p) {
+          const lt = db.leaveTypes.find(t=>t.id===p.typeId);
+          mark = lt ? lt.code : 'L';
+          isPastCell = true;
+        }
+      }
+      cells += `<td class="${isOff?'holiday-cell':(isPastCell?'past-cell':'')}">${mark}</td>`;
     }
     rowsHtml += `<tr>
       <td>${idx+1}</td>
@@ -976,7 +1169,7 @@ function loadMonthlyReport() {
       </tbody>
     </table>
     <div style="margin-top:12px; font-size:11px;">
-      <b>සටහන:</b> කහ පාට = සති අන්ත / රජයේ නිවාඩු දින | C/L = සාමාන්‍ය | V/L = උපයාගත් | S/L = අසනීප
+      <b>සටහන:</b> කහ පාට = සති අන්ත / රජයේ නිවාඩු දින | නිල් පාට = ඉකුත් නිවාඩු | C/L = සාමාන්‍ය | V/L = උපයාගත් | S/L = අසනීප
     </div>
     <div style="margin-top:35px; display:flex; justify-content:space-between; font-size:12px;">
       <div>.................................<br>සකස් කළේ</div>
