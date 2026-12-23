@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ආයතනික නිවාඩු පද්ධතිය</title>
+<style>
+  * { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; background: #f0f4f8; color: #333; overflow-x: hidden; }
+  .hidden { display: none !important; }
+  .container { max-width: 1200px; margin: 15px auto; padding: 12px; }
+  .card { background: #fff; padding: 18px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); margin-bottom: 16px; }
+  
+  .header { display: flex; justify-content: space-between; align-items: center; background: #1e3a8a; color: #fff; padding: 12px 16px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+  .header h1 { margin: 0; font-size: 17px; }
+  .mobile-nav { background: #162e6b; color: #fff; display: flex; overflow-x: auto; gap: 8px; padding: 10px 12px; }
+  .mobile-nav button { background: rgba(255,255,255,0.12); color: #fff; border: none; padding: 8px 14px; border-radius: 20px; font-size: 13px; white-space: nowrap; cursor: pointer; }
+  .mobile-nav button.active { background: #f59e0b; color: #000; font-weight: 600; }
+
+  .btn { padding: 10px 16px; border: none; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 500; }
+  .btn-primary { background: #1e3a8a; color: #fff; }
+  .btn-success { background: #10b981; color: #fff; }
+  .btn-danger { background: #ef4444; color: #fff; }
+  .btn-warn { background: #f59e0b; color: #fff; }
+  .btn-gray { background: #64748b; color: #fff; }
+  .btn-sm { padding: 6px 10px; font-size: 12px; }
+
+  input, select { width: 100%; padding: 11px; margin: 5px 0 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; background: #fff; }
+  label { font-size: 13px; font-weight: 600; color: #475569; display: block; margin-top: 4px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 650px; }
+  th, td { padding: 9px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+  th { background: #f8fafc; color: #475569; font-weight: 600; }
+  .badge { padding: 3px 10px; border-radius: 12px; font-size: 11px; color: #fff; display: inline-block; }
+  .b-pending { background: #f59e0b; }
+  .b-approved { background: #10b981; }
+  .b-rejected { background: #ef4444; }
+
+  .auth-box { max-width: 480px; margin: 20px auto; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 18px; }
+  .tabs button { flex: 1; background: #e2e8f0; color: #333; }
+  .tabs button.active { background: #1e3a8a; color: #fff; }
+
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+  .stat-box { background: #eef4ff; padding: 12px; border-radius: 8px; text-align: center; }
+  .stat-box b { display: block; font-size: 20px; color: #1e3a8a; }
+  .avatar { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; border: 2px solid #1e3a8a; }
+  .avatar-lg { width: 95px; height: 95px; border-radius: 50%; object-fit: cover; border: 3px solid #1e3a8a; }
+  .hint { font-size: 12px; color: #64748b; margin-top: -6px; margin-bottom: 10px; }
+
+  .modal-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.55); display: flex; justify-content: center; align-items: center; z-index: 999; padding: 10px; }
+  .modal { background: #fff; padding: 18px; border-radius: 12px; max-width: 650px; width: 100%; max-height: 92vh; overflow-y: auto; }
+
+  .monthly-wrap { overflow-x: auto; background:#fff; padding:8px; -webkit-overflow-scrolling: touch; }
+  .monthly-table { border-collapse: collapse; width: 100%; font-size: 11px; min-width: 900px; }
+  .monthly-table th, .monthly-table td { border: 1px solid #333; padding: 3px 4px; text-align: center; }
+  .monthly-table th { background: #f2f2f2; font-weight: 600; vertical-align: bottom; }
+  .monthly-table .day-col { width: 24px; min-width: 24px; writing-mode: vertical-rl; transform: rotate(180deg); height: 70px; }
+  .monthly-table .name-col { text-align: left; min-width: 150px; padding-left: 6px; }
+  .monthly-table .type-col { min-width: 90px; }
+  .monthly-table .holiday-cell { background: #ffff00 !important; }
+  .monthly-table td { height: 22px; }
+  .monthly-title { text-align: center; font-size: 15px; font-weight: 700; margin: 6px 0 10px; }
+
+  /* ====== OFFICIAL LEAVE APPLICATION FORM (A5 LANDSCAPE) ====== */
+  .official-form {
+    width: 100%;
+    max-width: 198mm;
+    margin: 0 auto;
+    background: #fff;
+    color: #000;
+    font-family: 'Iskoola Pota', 'Segoe UI', sans-serif;
+    font-size: 11.5px;
+    line-height: 1.35;
+  }
+  .official-form .top-dots {
+    border-bottom: 1.5px dotted #000;
+    margin-bottom: 4px;
+  }
+  .official-form .form-title {
+    text-align: center;
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: underline;
+    margin: 2px 0 6px 0;
+  }
+  .official-table {
+    width: 100%;
+    border-collapse: collapse;
+    border: 1.5px solid #000;
+    table-layout: fixed;
+  }
+  .official-table td {
+    border: 1px solid #000;
+    padding: 4px 7px;
+    vertical-align: top;
+    font-size: 11.5px;
+    line-height: 1.3;
+    word-wrap: break-word;
+  }
+  .official-table td.col-half { width: 50%; }
+  .official-table .bold { font-weight: 700; }
+  .official-table .small { font-size: 10.5px; }
+  .official-table .center { text-align: center; }
+  .official-table .sign-space { height: 32px; }
+  .official-table .sign-space-sm { height: 22px; }
+  .official-table .value-line {
+    font-weight: 700;
+    border-bottom: 1px dotted #000;
+    display: inline-block;
+    min-width: 55px;
+    text-align: center;
+    padding: 0 4px;
+  }
+
+  @media (max-width: 700px) {
+    .grid-2 { grid-template-columns: 1fr; gap: 0; }
+    .header h1 { font-size: 15px; }
+    .container { padding: 8px; margin: 8px auto; }
+    .card { padding: 14px; }
+    .btn { padding: 10px 14px; font-size: 14px; }
+    .profile-flex { flex-direction: column; text-align: center; gap: 12px !important; }
+    .mobile-cards table, .mobile-cards thead, .mobile-cards tbody, .mobile-cards th, .mobile-cards td, .mobile-cards tr { display: block; }
+    .mobile-cards thead { display: none; }
+    .mobile-cards tr { background: #f8fafc; margin-bottom: 10px; padding: 8px; border-radius: 8px; border: 1px solid #e2e8f0; }
+    .mobile-cards td { border: none; padding: 5px 4px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .mobile-cards td::before { content: attr(data-label); font-weight: 600; color: #475569; font-size: 12px; }
+  }
+
+  @media print {
+    body * { visibility: hidden; }
+    #printArea, #printArea * { visibility: visible; }
+    #printArea {
+      position: absolute; left: 0; top: 0; width: 100%;
+      padding: 0; margin: 0; background: #fff;
+    }
+    .no-print { display: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ========== AUTH SCREEN ========== -->
+<div id="authScreen" class="container">
+  <div class="auth-box card">
+    <h2 style="text-align:center; color:#1e3a8a; margin-top:0;">🏢 නිවාඩු පද්ධතිය</h2>
+    <div class="tabs">
+      <button id="tabLoginBtn" class="btn active" onclick="switchAuth('login')">පිවිසෙන්න</button>
+      <button id="tabSignupBtn" class="btn" onclick="switchAuth('signup')">Signup වන්න</button>
+    </div>
+
+    <form id="loginForm" onsubmit="return doLogin(event)">
+      <label>මොබයිල් අංකය</label>
+      <input id="lPhone" type="tel" placeholder="07XXXXXXXX" required>
+      <label>මුරපදය</label>
+      <input id="lPass" type="password" required>
+      <button class="btn btn-primary" style="width:100%">පිවිසෙන්න</button>
+    </form>
+
+    <form id="signupForm" class="hidden" onsubmit="return doSignup(event)">
+      <label>01. මොබයිල් අංකය</label>
+      <input id="sPhone" type="tel" placeholder="07XXXXXXXX" required>
+      <label>02. ඊමේල් ලිපිනය</label>
+      <input id="sEmail" type="email" required>
+      <label>03. සම්පූර්ණ නම</label>
+      <input id="sName" required>
+      <label>04. නිවාඩු ලේඛනය අනුව නම</label>
+      <input id="sDocName" required>
+      <label>05. මුල් පත්වීමේ දිනය</label>
+      <input id="sAppointDate" type="date" required>
+
+      <div class="grid-2">
+        <div>
+          <label>06. තනතුර</label>
+          <select id="sDesignation" required>
+            <option value="">-- තෝරන්න --</option>
+            <option value="සංවර්ධන නිලධාරී I">සංවර්ධන නිලධාරී I</option>
+            <option value="සංවර්ධන නිලධාරී II">සංවර්ධන නිලධාරී II</option>
+            <option value="සංවර්ධන නිලධාරී III">සංවර්ධන නිලධාරී III</option>
+          </select>
+        </div>
+        <div>
+          <label>07. අංශය/කොට්ටාසය</label>
+          <input id="sDepartment" placeholder="උදා: වලව් කලාපය" required>
+        </div>
+      </div>
+
+      <label>08. Profile Picture</label>
+      <input id="sPhoto" type="file" accept="image/*" required>
+      <label>මුරපදය</label>
+      <input id="sPass" type="password" required>
+      <button class="btn btn-primary" style="width:100%">Signup කරන්න</button>
+    </form>
+    <div id="authMsg" style="margin-top:12px; text-align:center; font-size:14px;"></div>
+    <div style="margin-top:15px; text-align:center; font-size:12px; color:#64748b;">
+      Default Admin: <b>0700000000</b> / <b>admin123</b>
+    </div>
+  </div>
+</div>
+
+<!-- ========== MAIN APP ========== -->
+<div id="appScreen" class="hidden">
+  <div class="header no-print">
+    <h1>🏢 නිවාඩු පද්ධතිය</h1>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <span id="welcomeText" style="font-size:12px; max-width:130px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></span>
+      <button class="btn btn-danger btn-sm" onclick="logout()">Logout</button>
+    </div>
+  </div>
+  <div id="mobileNav" class="mobile-nav no-print"></div>
+
+  <div class="container">
+    <!-- ===== ADMIN VIEW ===== -->
+    <div id="adminView" class="hidden">
+      <div id="adminSectionUsers" class="admin-section">
+        <div class="card">
+          <h3>👥 නව සේවක Signup අනුමත කිරීම</h3>
+          <div class="table-wrap mobile-cards">
+            <table>
+              <thead><tr><th>Photo</th><th>නම</th><th>මොබයිල්</th><th>ඊමේල්</th><th>ලේඛන නම</th><th>පත්වීම</th><th>තනතුර</th><th>අංශය</th><th>ක්‍රියාව</th></tr></thead>
+              <tbody id="pendingUsersTbl"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <h3>📝 සියලු සේවකයන්</h3>
+          <div class="table-wrap mobile-cards">
+            <table>
+              <thead><tr><th>Photo</th><th>නම</th><th>මොබයිල්</th><th>තනතුර</th><th>අංශය</th><th>Role</th><th>ක්‍රියාව</th></tr></thead>
+              <tbody id="allUsersTbl"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="adminSectionHolidays" class="admin-section hidden">
+        <div class="card">
+          <h3>🎉 රජයේ නිවාඩු දින</h3>
+          <p class="hint">මේවා කහ පාටින් ලකුණු වේ.</p>
+          <div class="grid-2">
+            <div><label>දිනය</label><input id="holDate" type="date"></div>
+            <div><label>විස්තරය</label><input id="holName" placeholder="උදා: පොහොය දිනය"></div>
+          </div>
+          <button class="btn btn-primary" onclick="addHoliday()">➕ එකතු කරන්න</button>
+          <div class="table-wrap mobile-cards" style="margin-top:12px;">
+            <table>
+              <thead><tr><th>දිනය</th><th>විස්තරය</th><th>ක්‍රියාව</th></tr></thead>
+              <tbody id="holidaysTbl"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="adminSectionReport" class="admin-section hidden">
+        <div class="card">
+          <h3>📅 මාසික නිවාඩු වාර්තාව</h3>
+          <div class="grid-2">
+            <div><label>වර්ෂය</label><input id="repYear" type="number" value="2026"></div>
+            <div><label>මාසය</label>
+              <select id="repMonth">
+                <option value="1">ජනවාරි</option><option value="2">පෙබරවාරි</option>
+                <option value="3">මාර්තු</option><option value="4">අප්‍රේල්</option>
+                <option value="5">මැයි</option><option value="6">ජූනි</option>
+                <option value="7">ජූලි</option><option value="8">අගෝස්තු</option>
+                <option value="9">සැප්තැම්බර්</option><option value="10">ඔක්තෝබර්</option>
+                <option value="11" selected>නොවැම්බර්</option><option value="12">දෙසැම්බර්</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div><label>ආයතනය / කලාපය</label><input id="repOrg" value="සංවර්ධන නිලධාරී - වලව් කලාපය"></div>
+            <div><label>අනුමත කරන්නාගේ නම</label><input id="repSigner" placeholder="උදා: කළමනාකරු"></div>
+          </div>
+          <button class="btn btn-primary" onclick="loadMonthlyReport()">වාර්තාව සාදන්න</button>
+          <button class="btn btn-warn" onclick="printReport()">🖨️ Print / PDF</button>
+          <div id="reportArea" class="monthly-wrap" style="margin-top:12px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== EMPLOYEE VIEW ===== -->
+    <div id="empView" class="hidden">
+      <div id="empSectionProfile" class="emp-section">
+        <div class="card">
+          <h3>👤 මගේ විස්තර</h3>
+          <div id="myProfile"></div>
+        </div>
+        <div class="card">
+          <h3>📊 නිවාඩු ශේෂය</h3>
+          <div id="myBalances" class="stats"></div>
+        </div>
+      </div>
+
+      <div id="empSectionApply" class="emp-section hidden">
+        <div class="card no-print">
+          <h3>📝 නව නිවාඩු ඉල්ලුමක්</h3>
+          <form onsubmit="return applyLeave(event)">
+            <div class="grid-2">
+              <div><label>නිවාඩු වර්ගය</label><select id="reqType" required></select></div>
+              <div><label>හේතුව</label><input id="reqReason" required></div>
+              <div><label>නිවාඩු පටන් ගන්නා දිනය</label><input id="reqStart" type="date" required></div>
+              <div><label>නැවත සේවයට පැමිණෙන දිනය</label><input id="reqEnd" type="date" required></div>
+              <div><label>වැඩ බලන නිලධාරී (භාරකරු)</label><input id="reqCover" placeholder="උදා: නිලධාරී නම"></div>
+              <div><label>නිවාඩු කාලයේ ලිපිනය</label><input id="reqAddress" placeholder="ලිපිනය"></div>
+            </div>
+            <div id="calcInfo" class="hint"></div>
+            <button class="btn btn-primary" style="width:100%;">ඉල්ලුම් කරන්න</button>
+          </form>
+          <div id="reqMsg" style="margin-top:10px; font-size:14px;"></div>
+        </div>
+      </div>
+
+      <div id="empSectionHistory" class="emp-section hidden">
+        <div class="card">
+          <h3>📋 මගේ නිවාඩු ඉල්ලුම්</h3>
+          <div class="table-wrap mobile-cards">
+            <table>
+              <thead>
+                <tr>
+                  <th>වර්ගය</th><th>පටන් ගන්නා දිනය</th><th>නැවත පැමිණෙන දිනය</th>
+                  <th>නිවාඩු දින</th><th>තත්වය</th><th>ක්‍රියාව</th>
+                </tr>
+              </thead>
+              <tbody id="myReqsTbl"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== APPROVER VIEW ===== -->
+    <div id="approverView" class="hidden">
+      <div class="card">
+        <h3>📋 අනුමත කිරීමට ඇති ඉල්ලුම්</h3>
+        <div class="table-wrap mobile-cards">
+          <table>
+            <thead>
+              <tr>
+                <th>සේවකයා</th><th>වර්ගය</th><th>පටන් ගන්නා දිනය</th>
+                <th>නැවත පැමිණෙන දිනය</th><th>නිවාඩු දින</th><th>හේතුව</th><th>තත්වය</th><th>ක්‍රියාව</th>
+              </tr>
+            </thead>
+            <tbody id="allReqsTbl"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== MODALS ========== -->
+<div id="viewProfileModal" class="modal-bg hidden">
+  <div class="modal">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+      <h3 style="margin:0; color:#1e3a8a;">👤 සේවක පැතිකඩ</h3>
+      <button class="btn btn-danger btn-sm" onclick="closeModal('viewProfileModal')">✖</button>
+    </div>
+    <div id="profileModalContent"></div>
+  </div>
+</div>
+
+<div id="editUserModal" class="modal-bg hidden">
+  <div class="modal">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+      <h3 style="margin:0; color:#1e3a8a;">✏️ සේවක විස්තර වෙනස් කිරීම</h3>
+      <button class="btn btn-danger btn-sm" onclick="closeModal('editUserModal')">✖</button>
+    </div>
+    <form onsubmit="return saveUserEdit(event)">
+      <input type="hidden" id="editId">
+      <label>සම්පූර්ණ නම</label><input id="editName" required>
+      <div class="grid-2">
+        <div><label>මොබයිල්</label><input id="editPhone" required></div>
+        <div><label>ඊමේල්</label><input id="editEmail" required></div>
+      </div>
+      <label>ලේඛන නම</label><input id="editDocName" required>
+      <div class="grid-2">
+        <div><label>මුල් පත්වීමේ දිනය</label><input id="editAppointDate" type="date" required></div>
+        <div><label>Role</label>
+          <select id="editRole">
+            <option value="staff">staff</option><option value="approver">approver</option><option value="admin">admin</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label>තනතුර</label>
+          <select id="editDesig" required>
+            <option value="සංවර්ධන නිලධාරී I">සංවර්ධන නිලධාරී I</option>
+            <option value="සංවර්ධන නිලධාරී II">සංවර්ධන නිලධාරී II</option>
+            <option value="සංවර්ධන නිලධාරී III">සංවර්ධන නිලධාරී III</option>
+          </select>
+        </div>
+        <div><label>අංශය/කොට්ටාසය</label><input id="editDept" required></div>
+      </div>
+      <label>නව Profile Picture (අවශ්‍ය නම් පමණක්)</label>
+      <input id="editPhoto" type="file" accept="image/*">
+      <div style="margin-top:15px; text-align:right;">
+        <button type="button" class="btn btn-gray" onclick="closeModal('editUserModal')">අවලංගු</button>
+        <button type="submit" class="btn btn-success">💾 Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ========== HIDDEN PRINT AREA ========== -->
+<div id="printArea" class="hidden"></div>
+
+<script>
+/* ================= DATA ================= */
+const DB_KEY = 'leave_app_db_v9';
+let db = JSON.parse(localStorage.getItem(DB_KEY)) || {
+  users: [],
+  leaveTypes: [
+    { id: 1, name: 'සාමාන්‍ය නිවාඩු', code: 'C/L', max: 12 },
+    { id: 2, name: 'අසනීප නිවාඩු', code: 'S/L', max: 14 },
+    { id: 3, name: 'උපයාගත් නිවාඩු', code: 'V/L', max: 15 }
+  ],
+  requests: [], holidays: [], currentUserId: null
+};
+function save() { localStorage.setItem(DB_KEY, JSON.stringify(db)); }
+
+if (!db.users.find(u => u.phone === '0700000000')) {
+  db.users.push({
+    id: 1, name: 'System Admin', phone: '0700000000', email: 'admin@institute.lk',
+    docName: 'System Administrator', appointDate: '2020-01-01',
+    designation: 'සංවර්ධන නිලධාරී I', department: 'පරිපාලන අංශය',
+    photo: '', pass: 'admin123', role: 'admin', status: 'approved',
+    balances: { 1: 12, 2: 14, 3: 15 }, used: {}
+  });
+  save();
+}
+
+/* ================= LEAVE DAYS ================= */
+function isHoliday(ds) { return !!db.holidays.find(h => h.date === ds); }
+function countLeaveDays(startStr, endStr) {
+  const start = new Date(startStr + 'T00:00:00');
+  const end = new Date(endStr + 'T00:00:00');
+  if (end <= start) return 0;
+  let count = 0;
+  for (let d = new Date(start); d < end; d.setDate(d.getDate() + 1)) {
+    const y = d.getFullYear(), m = String(d.getMonth()+1).padStart(2,'0'), day = String(d.getDate()).padStart(2,'0');
+    const ds = `${y}-${m}-${day}`;
+    const wd = d.getDay();
+    if (!(wd===0||wd===6) && !isHoliday(ds)) count++;
+  }
+  return count;
+}
+
+/* ================= DYNAMIC PAGE SIZE ================= */
+function setPrintPageSize(sizeStr) {
+  let s = document.getElementById('dynamicPageStyle');
+  if (!s) {
+    s = document.createElement('style');
+    s.id = 'dynamicPageStyle';
+    document.head.appendChild(s);
+  }
+  s.textContent = `@page { size: ${sizeStr}; margin: 6mm; }`;
+}
+
+/* ================= AUTH ================= */
+function switchAuth(type) {
+  loginForm.classList.toggle('hidden', type !== 'login');
+  signupForm.classList.toggle('hidden', type !== 'signup');
+  tabLoginBtn.classList.toggle('active', type === 'login');
+  tabSignupBtn.classList.toggle('active', type === 'signup');
+  authMsg.textContent = '';
+}
+function doSignup(e) {
+  e.preventDefault();
+  const phone = sPhone.value.trim();
+  if (db.users.find(u => u.phone === phone)) { authMsg.style.color='#c00'; authMsg.textContent='මොබයිල් අංකය දැනටමත් ඇත!'; return false; }
+  const reader = new FileReader();
+  reader.onload = function() {
+    db.users.push({
+      id: Date.now(), phone, email: sEmail.value.trim(), name: sName.value.trim(),
+      docName: sDocName.value.trim(), appointDate: sAppointDate.value,
+      designation: sDesignation.value, department: sDepartment.value.trim(),
+      photo: reader.result, pass: sPass.value, role: 'staff', status: 'pending',
+      balances: { 1: 12, 2: 14, 3: 15 }, used: {}
+    });
+    save();
+    authMsg.style.color='#060'; authMsg.textContent='✅ Signup සාර්ථකයි! Admin අනුමත කරන තෙක් රැඳී සිටින්න.';
+    e.target.reset();
+  };
+  reader.readAsDataURL(sPhoto.files[0]);
+  return false;
+}
+function doLogin(e) {
+  e.preventDefault();
+  const u = db.users.find(x => x.phone === lPhone.value.trim() && x.pass === lPass.value);
+  if (!u) { authMsg.style.color='#c00'; authMsg.textContent='වැරදි මොබයිල් හෝ මුරපදය!'; return false; }
+  if (u.status === 'pending') { authMsg.style.color='#f59e0b'; authMsg.textContent='⏳ තවම Admin අනුමත කර නැත!'; return false; }
+  db.currentUserId = u.id; save(); showApp(); return false;
+}
+function logout() { db.currentUserId = null; save(); location.reload(); }
+
+/* ================= MOBILE NAVIGATION ================= */
+function renderMobileNav(role) {
+  if (role === 'admin') {
+    mobileNav.innerHTML = `
+      <button onclick="showTab('users')" class="active" id="tabUsers">👥 සේවකයන්</button>
+      <button onclick="showTab('holidays')" id="tabHolidays">🎉 නිවාඩු දින</button>
+      <button onclick="showTab('report')" id="tabReport">📅 මාසික වාර්තාව</button>
+    `;
+    showTab('users');
+  } else if (role === 'approver') {
+    mobileNav.innerHTML = `<button class="active">📋 අනුමත කිරීම</button>`;
+  } else {
+    mobileNav.innerHTML = `
+      <button onclick="showTab('profile')" class="active" id="tabProfile">👤 පැතිකඩ</button>
+      <button onclick="showTab('apply')" id="tabApply">📝 නව ඉල්ලීම</button>
+      <button onclick="showTab('history')" id="tabHistory">📋 ඉතිහාසය</button>
+    `;
+    showTab('profile');
+  }
+}
+function showTab(tab) {
+  if (tab === 'users' || tab === 'holidays' || tab === 'report') {
+    ['users','holidays','report'].forEach(t => {
+      document.getElementById('adminSection'+t.charAt(0).toUpperCase()+t.slice(1)).classList.toggle('hidden', t !== tab);
+      document.getElementById('tab'+t.charAt(0).toUpperCase()+t.slice(1))?.classList.toggle('active', t === tab);
+    });
+  } else if (tab === 'profile' || tab === 'apply' || tab === 'history') {
+    ['profile','apply','history'].forEach(t => {
+      document.getElementById('empSection'+t.charAt(0).toUpperCase()+t.slice(1)).classList.toggle('hidden', t !== tab);
+      document.getElementById('tab'+t.charAt(0).toUpperCase()+t.slice(1))?.classList.toggle('active', t === tab);
+    });
+  }
+}
+
+/* ================= APP ROUTING ================= */
+function showApp() {
+  const user = db.users.find(u => u.id === db.currentUserId);
+  if (!user) return;
+  authScreen.classList.add('hidden');
+  appScreen.classList.remove('hidden');
+  welcomeText.textContent = user.name;
+  ['adminView','empView','approverView'].forEach(v => document.getElementById(v).classList.add('hidden'));
+  if (user.role === 'admin') {
+    adminView.classList.remove('hidden');
+    approverView.classList.remove('hidden');
+    renderMobileNav('admin');
+    renderAdmin(); renderApprover(); renderHolidays();
+  } else if (user.role === 'approver') {
+    approverView.classList.remove('hidden');
+    renderMobileNav('approver');
+    renderApprover();
+  } else {
+    empView.classList.remove('hidden');
+    renderMobileNav('staff');
+    renderEmployee();
+  }
+}
+
+/* ================= ADMIN RENDERING ================= */
+function renderAdmin() {
+  const pending = db.users.filter(u => u.status === 'pending');
+  pendingUsersTbl.innerHTML = pending.map(u => `
+    <tr>
+      <td data-label="Photo"><img src="${u.photo}" class="avatar"></td>
+      <td data-label="නම">${u.name}</td>
+      <td data-label="මොබයිල්">${u.phone}</td>
+      <td data-label="ඊමේල්">${u.email}</td>
+      <td data-label="ලේඛන නම">${u.docName}</td>
+      <td data-label="පත්වීම">${u.appointDate}</td>
+      <td data-label="තනතුර">${u.designation}</td>
+      <td data-label="අංශය">${u.department}</td>
+      <td data-label="ක්‍රියාව">
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-success btn-sm" onclick="approveUser(${u.id})">✔ අනුමත</button>
+          <button class="btn btn-danger btn-sm" onclick="rejectUser(${u.id})">✘ ප්‍රතික්ෂේප</button>
+        </div>
+      </td>
+    </tr>
+  `).join('') || '<tr><td colspan="9" style="text-align:center">අපේක්ෂිත නොමැත</td></tr>';
+
+  const approved = db.users.filter(u => u.status === 'approved');
+  allUsersTbl.innerHTML = approved.map(u => `
+    <tr>
+      <td data-label="Photo"><img src="${u.photo}" class="avatar"></td>
+      <td data-label="නම">${u.name}</td>
+      <td data-label="මොබයිල්">${u.phone}</td>
+      <td data-label="තනතුර">${u.designation}</td>
+      <td data-label="අංශය">${u.department}</td>
+      <td data-label="Role"><span class="badge b-approved">${u.role}</span></td>
+      <td data-label="ක්‍රියාව">
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-primary btn-sm" onclick="viewProfile(${u.id})">👁️ View</button>
+          <button class="btn btn-warn btn-sm" onclick="openEditUser(${u.id})">✏️ Edit</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function approveUser(id) { const u = db.users.find(x=>x.id===id); if(u){u.status='approved'; save(); renderAdmin();} }
+function rejectUser(id) { if(!confirm('ඉවත් කරන්නද?')) return; db.users = db.users.filter(x=>x.id!==id); save(); renderAdmin(); }
+
+function viewProfile(id) {
+  const u = db.users.find(x=>x.id===id);
+  const reqs = db.requests.filter(r=>r.userId===u.id).slice().reverse();
+  profileModalContent.innerHTML = `
+    <div style="display:flex; gap:18px; align-items:center; margin-bottom:18px; flex-wrap:wrap;">
+      <img src="${u.photo||''}" class="avatar-lg">
+      <div>
+        <h2 style="margin:0; color:#1e3a8a; font-size:20px;">${u.name}</h2>
+        <p style="margin:4px 0; color:#64748b; font-size:13px;">${u.designation} • ${u.department}</p>
+        <span class="badge b-approved">${u.role.toUpperCase()}</span>
+      </div>
+    </div>
+    <div class="grid-2" style="margin-bottom:18px;">
+      <div><label>මොබයිල්:</label><div>${u.phone}</div></div>
+      <div><label>ඊමේල්:</label><div>${u.email}</div></div>
+      <div><label>ලේඛන නම:</label><div>${u.docName}</div></div>
+      <div><label>පත්වීමේ දිනය:</label><div>${u.appointDate}</div></div>
+    </div>
+    <h4 style="color:#1e3a8a;">📊 නිවාඩු ශේෂය</h4>
+    <div class="stats" style="margin-bottom:18px;">
+      ${db.leaveTypes.map(lt => {
+        const used = u.used[lt.id]||0, total = u.balances[lt.id]||lt.max;
+        return `<div class="stat-box"><b>${total-used}</b>/${total} දින<br>${lt.name}</div>`;
+      }).join('')}
+    </div>
+    <h4 style="color:#1e3a8a;">📋 නිවාඩු ඉල්ලුම්</h4>
+    <div class="table-wrap mobile-cards">
+      <table>
+        <thead><tr><th>වර්ගය</th><th>පටන් ගන්නා දිනය</th><th>නැවත පැමිණෙන දිනය</th><th>දින</th><th>තත්වය</th></tr></thead>
+        <tbody>
+          ${reqs.map(r => {
+            const lt = db.leaveTypes.find(t=>t.id===r.typeId);
+            return `<tr>
+              <td data-label="වර්ගය">${lt.name}</td>
+              <td data-label="ආරම්භය">${r.start}</td>
+              <td data-label="නැවත පැමිණීම">${r.end}</td>
+              <td data-label="දින">${r.days}</td>
+              <td data-label="තත්වය"><span class="badge ${r.status==='pending'?'b-pending':r.status==='approved'?'b-approved':'b-rejected'}">${r.status}</span></td>
+            </tr>`;
+          }).join('') || '<tr><td colspan="5" style="text-align:center">ඉල්ලුම් නොමැත</td></tr>'}
+        </tbody>
+      </table>
+    </div>
+  `;
+  viewProfileModal.classList.remove('hidden');
+}
+
+function openEditUser(id) {
+  const u = db.users.find(x=>x.id===id);
+  editId.value=u.id; editName.value=u.name; editPhone.value=u.phone;
+  editEmail.value=u.email; editDocName.value=u.docName;
+  editAppointDate.value=u.appointDate; editRole.value=u.role;
+  editDesig.value=u.designation; editDept.value=u.department;
+  editPhoto.value='';
+  editUserModal.classList.remove('hidden');
+}
+function saveUserEdit(e) {
+  e.preventDefault();
+  const u = db.users.find(x=>x.id===+editId.value);
+  u.name=editName.value.trim(); u.phone=editPhone.value.trim();
+  u.email=editEmail.value.trim(); u.docName=editDocName.value.trim();
+  u.appointDate=editAppointDate.value; u.role=editRole.value;
+  u.designation=editDesig.value; u.department=editDept.value.trim();
+  if (editPhoto.files[0]) {
+    const reader = new FileReader();
+    reader.onload = function() { u.photo = reader.result; save(); closeModal('editUserModal'); renderAdmin(); };
+    reader.readAsDataURL(editPhoto.files[0]);
+  } else { save(); closeModal('editUserModal'); renderAdmin(); }
+  return false;
+}
+function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+/* ================= HOLIDAYS ================= */
+function renderHolidays() {
+  const sorted = db.holidays.slice().sort((a,b)=>a.date.localeCompare(b.date));
+  holidaysTbl.innerHTML = sorted.map(h => `
+    <tr>
+      <td data-label="දිනය">${h.date}</td>
+      <td data-label="විස්තරය">${h.name}</td>
+      <td data-label="ක්‍රියාව"><button class="btn btn-danger btn-sm" onclick="delHoliday('${h.date}')">🗑 ඉවත්</button></td>
+    </tr>
+  `).join('') || '<tr><td colspan="3" style="text-align:center">නොමැත</td></tr>';
+}
+function addHoliday() {
+  const d = holDate.value, n = holName.value.trim();
+  if (!d || !n) { alert('දිනය සහ විස්තරය ඇතුළත් කරන්න'); return; }
+  if (db.holidays.find(h=>h.date===d)) { alert('දැනටමත් ඇත'); return; }
+  db.holidays.push({date:d, name:n}); save(); holDate.value=''; holName.value=''; renderHolidays();
+}
+function delHoliday(date) { db.holidays = db.holidays.filter(h=>h.date!==date); save(); renderHolidays(); }
+
+/* ================= EMPLOYEE ================= */
+function renderEmployee() {
+  const u = db.users.find(x=>x.id===db.currentUserId);
+  myProfile.innerHTML = `
+    <div class="profile-flex" style="display:flex; gap:20px; align-items:center; margin-bottom:18px;">
+      <img src="${u.photo}" class="avatar-lg">
+      <div>
+        <h2 style="margin:0; color:#1e3a8a; font-size:20px;">${u.name}</h2>
+        <p style="margin:4px 0; color:#64748b; font-size:13px;">${u.designation} • ${u.department}</p>
+        <span class="badge b-approved">✅ Valid Employee</span>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div><label>මොබයිල්:</label><div>${u.phone}</div></div>
+      <div><label>ඊමේල්:</label><div>${u.email}</div></div>
+      <div><label>ලේඛන නම:</label><div>${u.docName}</div></div>
+      <div><label>පත්වීමේ දිනය:</label><div>${u.appointDate}</div></div>
+      <div><label>තනතුර:</label><div>${u.designation}</div></div>
+      <div><label>අංශය:</label><div>${u.department}</div></div>
+    </div>
+  `;
+  myBalances.innerHTML = db.leaveTypes.map(lt => {
+    const used = u.used[lt.id]||0, total = u.balances[lt.id]||lt.max;
+    return `<div class="stat-box"><b>${total-used}</b>/${total} දින<br>${lt.name}</div>`;
+  }).join('');
+  reqType.innerHTML = db.leaveTypes.map(lt => `<option value="${lt.id}">${lt.name} (${lt.code})</option>`).join('');
+
+  const myReqs = db.requests.filter(r=>r.userId===u.id).slice().reverse();
+  myReqsTbl.innerHTML = myReqs.map(r => `
+    <tr>
+      <td data-label="වර්ගය">${db.leaveTypes.find(t=>t.id===r.typeId).name}</td>
+      <td data-label="ආරම්භය">${r.start}</td>
+      <td data-label="නැවත පැමිණීම">${r.end}</td>
+      <td data-label="දින">${r.days}</td>
+      <td data-label="තත්වය"><span class="badge ${r.status==='pending'?'b-pending':r.status==='approved'?'b-approved':'b-rejected'}">${r.status}</span></td>
+      <td data-label="ක්‍රියාව"><button class="btn btn-warn btn-sm" onclick="printSlip(${r.id})">🖨️ A5 පත්‍රිකාව</button></td>
+    </tr>
+  `).join('') || '<tr><td colspan="6" style="text-align:center">ඉල්ලුම් නොමැත</td></tr>';
+}
+
+document.addEventListener('change', (e) => {
+  if (e.target.id === 'reqStart' || e.target.id === 'reqEnd') {
+    const s = reqStart.value, en = reqEnd.value;
+    if (s && en) calcInfo.textContent = `📊 නිවාඩු දින ගණන: ${countLeaveDays(s,en)} (සති අන්ත/රජයේ නිවාඩු ඉවත් කර ඇත)`;
+  }
+});
+
+function applyLeave(e) {
+  e.preventDefault();
+  const u = db.users.find(x=>x.id===db.currentUserId);
+  const typeId=+reqType.value, start=reqStart.value, end=reqEnd.value;
+  const days = countLeaveDays(start, end);
+  if (days < 1) { reqMsg.textContent='නිවාඩු දින අවම වශයෙන් 1ක් විය යුතුය!'; return false; }
+  const used = u.used[typeId]||0, total = u.balances[typeId];
+  if (total-used < days) { reqMsg.textContent=`ශේෂය ප්‍රමාණවත් නැත! (ඉතිරි: ${total-used})`; return false; }
+
+  const yearUsedTotal = db.requests
+    .filter(r => r.userId===u.id && r.status==='approved' && new Date(r.start).getFullYear()===new Date(start).getFullYear())
+    .reduce((s,r)=>s+r.days, 0) + days;
+
+  db.requests.push({
+    id: Date.now(), userId: u.id, typeId, start, end, days,
+    reason: reqReason.value,
+    cover: reqCover.value.trim(),
+    address: reqAddress.value.trim(),
+    yearUsed: yearUsedTotal,
+    status: 'pending', appliedAt: new Date().toISOString()
+  });
+  save();
+  reqMsg.style.color='#060'; reqMsg.textContent=`✅ ඉල්ලුම යවන ලදී! නිවාඩු දින ${days}කි.`;
+  e.target.reset(); calcInfo.textContent='';
+  renderEmployee();
+  return false;
+}
+
+/* ================= APPROVER ================= */
+function renderApprover() {
+  const allReqs = db.requests.slice().reverse();
+  allReqsTbl.innerHTML = allReqs.map(r => {
+    const u = db.users.find(x=>x.id===r.userId);
+    const lt = db.leaveTypes.find(t=>t.id===r.typeId);
+    return `<tr>
+      <td data-label="සේවකයා">${u.name}</td>
+      <td data-label="වර්ගය">${lt.name}</td>
+      <td data-label="ආරම්භය">${r.start}</td>
+      <td data-label="නැවත පැමිණීම">${r.end}</td>
+      <td data-label="දින">${r.days}</td>
+      <td data-label="හේතුව">${r.reason}</td>
+      <td data-label="තත්වය"><span class="badge ${r.status==='pending'?'b-pending':r.status==='approved'?'b-approved':'b-rejected'}">${r.status}</span></td>
+      <td data-label="ක්‍රියාව">
+        ${r.status==='pending' ? `
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-success btn-sm" onclick="decide(${r.id},'approved')">✔ අනුමත</button>
+            <button class="btn btn-danger btn-sm" onclick="decide(${r.id},'rejected')">✘ ප්‍රතික්ෂේප</button>
+          </div>` : `<button class="btn btn-warn btn-sm" onclick="printSlip(${r.id})">🖨️ A5 පත්‍රිකාව</button>`}
+      </td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="8" style="text-align:center">ඉල්ලුම් නොමැත</td></tr>';
+}
+function decide(id, status) {
+  const r = db.requests.find(x=>x.id===id); r.status=status;
+  if (status==='approved') { const u = db.users.find(x=>x.id===r.userId); u.used[r.typeId]=(u.used[r.typeId]||0)+r.days; }
+  save(); renderApprover(); renderAdmin(); renderEmployee();
+}
+
+/* ================= OFFICIAL A5 LANDSCAPE LEAVE FORM PRINT ================= */
+function printSlip(reqId) {
+  const r = db.requests.find(x=>x.id===reqId);
+  const u = db.users.find(x=>x.id===r.userId);
+  const lt = db.leaveTypes.find(t=>t.id===r.typeId);
+
+  const startD = new Date(r.start + 'T00:00:00');
+  const endD = new Date(r.end + 'T00:00:00');
+  const appD = new Date((u.appointDate || '2020-01-01') + 'T00:00:00');
+
+  const yearUsed = r.yearUsed || r.days;
+  const mark = r.status === 'approved' ? '✔' : '';
+
+  // Force A5 LANDSCAPE page size
+  setPrintPageSize('A5 landscape');
+
+  printArea.innerHTML = `
+    <div class="official-form">
+      <div class="top-dots"></div>
+      <div class="form-title">නිවාඩු ඉල්ලුම් පත්‍රය.</div>
+
+      <table class="official-table">
+        <!-- Row 1 -->
+        <tr>
+          <td class="col-half">
+            <span class="small">නම</span><br>
+            <span class="bold">${u.name}</span>
+          </td>
+          <td class="col-half">
+            <span class="small">මුල් පත්වීම දිනය</span>
+            &nbsp;&nbsp;වර්ෂය <span class="value-line">${appD.getFullYear()}</span>
+            &nbsp;මාසය <span class="value-line">${String(appD.getMonth()+1).padStart(2,'0')}</span>
+            &nbsp;දිනය <span class="value-line">${String(appD.getDate()).padStart(2,'0')}</span>
+          </td>
+        </tr>
+
+        <!-- Row 2 -->
+        <tr>
+          <td class="col-half">
+            <span class="small">ඔබරා යන්නෙහි අත්සන් කිරීම සඳහා ඔබට ලබාදී ඇති අංකය</span><br>
+            <span class="bold">${u.phone} (${u.docName})</span>
+          </td>
+          <td class="col-half">
+            <span class="small">නිවාඩු පටන් ගන්නා දිනය</span><br>
+            <span class="bold">${startD.getFullYear()}.${String(startD.getMonth()+1).padStart(2,'0')}.${String(startD.getDate()).padStart(2,'0')}</span>
+          </td>
+        </tr>
+
+        <!-- Row 3 -->
+        <tr>
+          <td class="col-half">
+            <span class="small">තනතුර</span><br>
+            <span class="bold">${u.designation}</span>
+          </td>
+          <td class="col-half">
+            <span class="small">නැවත සේවයට පැමිණෙන දිනය</span><br>
+            <span class="bold">${endD.getFullYear()}.${String(endD.getMonth()+1).padStart(2,'0')}.${String(endD.getDate()).padStart(2,'0')}</span>
+          </td>
+        </tr>
+
+        <!-- Row 4 -->
+        <tr>
+          <td class="col-half">
+            <span class="small">නිවාඩු ඉල්ලා සිටින දින ගණන</span><br>
+            අ. <span class="value-line">${r.days}</span>
+            &nbsp;&nbsp;ව. <span class="value-line">${lt.code}</span>
+            &nbsp;&nbsp;මෙ. <span class="value-line">${mark}</span>
+          </td>
+          <td class="col-half">
+            <span class="small">නිවාඩු ඉල්ලීමට හේතුව</span><br>
+            <span class="bold">${r.reason || '—'}</span>
+          </td>
+        </tr>
+
+        <!-- Row 5 -->
+        <tr>
+          <td class="col-half">
+            <span class="small">පවත්නා වර්ෂයේ ලබාගත් නිවාඩු</span><br>
+            <span class="bold">${yearUsed} දින</span> (${lt.name})
+          </td>
+          <td class="col-half">
+            <span class="small">අයදුම්කරුගේ අත්සන</span>
+            <div class="sign-space"></div>
+          </td>
+        </tr>
+
+        <!-- Row 6 -->
+        <tr>
+          <td class="col-half">
+            <span class="small">ඉල්ලුම්කරු වෙනුවට වැඩ බැලීමට භාරකරු ලෙස වැඩ බලන නිලධාරී.</span><br>
+            <span class="bold">${r.cover || '................................'}</span>
+            <div class="sign-space-sm"></div>
+          </td>
+          <td class="col-half">
+            <span class="small">නිර්දේශ කරමි / නොකරමි.</span>
+            <div class="sign-space"></div>
+            <div class="center bold small">අධීක්ෂණ නිලධාරී</div>
+          </td>
+        </tr>
+
+        <!-- Row 7 -->
+        <tr>
+          <td class="col-half">
+            <span class="small">නිවාඩු අනුමත කරනු ලැබේ / නොලැබේ</span>
+            <div class="sign-space-sm"></div>
+            <div class="bold small">අංශ ප්‍රධානියා</div>
+          </td>
+          <td class="col-half">
+            <span class="small">නිවාඩු ලේඛනයේ සටහන් කරන ලදී</span><br>
+            පිටු අංකය <span class="value-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+            <div class="sign-space-sm"></div>
+            <div class="bold small">නිවාඩු ලිපිකරු</div>
+          </td>
+        </tr>
+
+        <!-- Row 8 -->
+        <tr>
+          <td colspan="2">
+            <span class="small">නිවාඩු කාලයෙන්දී ලිපිනය</span><br>
+            <span class="bold">${r.address || '..........................................................................................................'}</span>
+          </td>
+        </tr>
+      </table>
+    </div>
+  `;
+  printArea.classList.remove('hidden');
+  window.print();
+  setTimeout(()=>printArea.classList.add('hidden'), 500);
+}
+
+/* ================= MONTHLY REPORT (A4 LANDSCAPE) ================= */
+function loadMonthlyReport() {
+  const y=+repYear.value, m=+repMonth.value;
+  const daysInMonth = new Date(y, m, 0).getDate();
+  const org = repOrg.value || 'ආයතනය';
+  const monthName = repMonth.options[repMonth.selectedIndex].text;
+
+  let dayHeaders='';
+  for (let d=1; d<=daysInMonth; d++) {
+    const ds = `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    dayHeaders += `<th class="day-col">${ds.replace(/-/g,'.')}</th>`;
+  }
+  const staffList = db.users.filter(u => u.status==='approved' && u.role==='staff');
+  let rowsHtml='';
+  staffList.forEach((u, idx) => {
+    const reqs = db.requests.filter(r => r.userId===u.id && r.status==='approved');
+    let cells='';
+    for (let d=1; d<=daysInMonth; d++) {
+      const ds = `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const dateObj = new Date(ds+'T00:00:00');
+      const wd = dateObj.getDay();
+      const isOff = (wd===0||wd===6) || isHoliday(ds);
+      let mark='';
+      for (const r of reqs) {
+        const s=new Date(r.start+'T00:00:00'), e=new Date(r.end+'T00:00:00'), cur=new Date(ds+'T00:00:00');
+        if (cur>=s && cur<e) { const lt = db.leaveTypes.find(t=>t.id===r.typeId); mark = lt?lt.code:'L'; break; }
+      }
+      cells += `<td class="${isOff?'holiday-cell':''}">${mark}</td>`;
+    }
+    rowsHtml += `<tr>
+      <td>${idx+1}</td>
+      <td class="name-col">${u.name}</td>
+      <td class="type-col">${u.designation}</td>
+      ${cells}
+    </tr>`;
+  });
+  reportArea.innerHTML = `
+    <div class="monthly-title">${org} - ${y} ${monthName} - නිවාඩු</div>
+    <table class="monthly-table">
+      <thead>
+        <tr>
+          <th style="width:35px;">ක්‍ර.අ</th>
+          <th class="name-col">නම</th>
+          <th class="type-col">තනතුර</th>
+          ${dayHeaders}
+        </tr>
+      </thead>
+      <tbody>
+        ${rowsHtml || `<tr><td colspan="${daysInMonth+3}" style="text-align:center; padding:20px;">සේවකයන් නොමැත</td></tr>`}
+      </tbody>
+    </table>
+    <div style="margin-top:12px; font-size:11px;">
+      <b>සටහන:</b> කහ පාට = සති අන්ත / රජයේ නිවාඩු දින | C/L = සාමාන්‍ය | V/L = උපයාගත් | S/L = අසනීප
+    </div>
+    <div style="margin-top:35px; display:flex; justify-content:space-between; font-size:12px;">
+      <div>.................................<br>සකස් කළේ</div>
+      <div>.................................<br>${repSigner.value || 'අනුමත කරන්නා'}</div>
+    </div>
+  `;
+}
+function printReport() {
+  if (!reportArea.innerHTML.trim()) loadMonthlyReport();
+  setPrintPageSize('A4 landscape');
+  printArea.innerHTML = reportArea.innerHTML;
+  printArea.classList.remove('hidden');
+  window.print();
+  setTimeout(()=>printArea.classList.add('hidden'), 500);
+}
+</script>
+</body>
+</html>
