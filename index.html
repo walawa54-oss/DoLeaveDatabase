@@ -448,7 +448,8 @@ async function doLogin(e) {
     await auth.signInWithEmailAndPassword(phoneToAuthEmail(phone), pass);
     authMsg.textContent = '';
   } catch (err) {
-    authMsg.style.color='#c00'; authMsg.textContent='වැරදි මොබයිල් අංකයක් හෝ මුරපදයක්!';
+    authMsg.style.color = '#c00';
+    authMsg.textContent = 'දෝෂය: ' + err.code + ' (' + err.message + ')';
   }
   return false;
 }
