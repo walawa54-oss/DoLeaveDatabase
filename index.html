@@ -3,33 +3,30 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>ආයතනික නිවාඩු පද්ධතිය (Firebase)</title>
+<title>ආයතනික නිවාඩු පද්ධතිය</title>
 <style>
   * { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; -webkit-tap-highlight-color: transparent; }
   body { margin: 0; background: #f0f4f8; color: #333; overflow-x: hidden; }
   .hidden { display: none !important; }
   .container { max-width: 1200px; margin: 15px auto; padding: 12px; }
   .card { background: #fff; padding: 18px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); margin-bottom: 16px; }
-  
   .header { display: flex; justify-content: space-between; align-items: center; background: #1e3a8a; color: #fff; padding: 12px 16px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
   .header h1 { margin: 0; font-size: 17px; }
   .mobile-nav { background: #162e6b; color: #fff; display: flex; overflow-x: auto; gap: 8px; padding: 10px 12px; }
   .mobile-nav button { background: rgba(255,255,255,0.12); color: #fff; border: none; padding: 8px 14px; border-radius: 20px; font-size: 13px; white-space: nowrap; cursor: pointer; }
   .mobile-nav button.active { background: #f59e0b; color: #000; font-weight: 600; }
-
   .btn { padding: 10px 16px; border: none; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 500; }
   .btn-primary { background: #1e3a8a; color: #fff; }
   .btn-success { background: #10b981; color: #fff; }
   .btn-danger { background: #ef4444; color: #fff; }
   .btn-warn { background: #f59e0b; color: #fff; }
   .btn-gray { background: #64748b; color: #fff; }
+  .btn-setup { background: #0f766e; color: #fff; }
   .btn-sm { padding: 6px 10px; font-size: 12px; }
-
   input, select { width: 100%; padding: 11px; margin: 5px 0 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; background: #fff; }
   label { font-size: 13px; font-weight: 600; color: #475569; display: block; margin-top: 4px; }
   .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
-
   .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
   table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 650px; }
   th, td { padding: 9px; text-align: left; border-bottom: 1px solid #e2e8f0; }
@@ -38,22 +35,18 @@
   .b-pending { background: #f59e0b; }
   .b-approved { background: #10b981; }
   .b-rejected { background: #ef4444; }
-
   .auth-box { max-width: 480px; margin: 20px auto; }
   .tabs { display: flex; gap: 8px; margin-bottom: 18px; }
   .tabs button { flex: 1; background: #e2e8f0; color: #333; }
   .tabs button.active { background: #1e3a8a; color: #fff; }
-
   .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
   .stat-box { background: #eef4ff; padding: 12px; border-radius: 8px; text-align: center; }
   .stat-box b { display: block; font-size: 20px; color: #1e3a8a; }
   .avatar { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; border: 2px solid #1e3a8a; }
   .avatar-lg { width: 95px; height: 95px; border-radius: 50%; object-fit: cover; border: 3px solid #1e3a8a; }
   .hint { font-size: 12px; color: #64748b; margin-top: -6px; margin-bottom: 10px; }
-
   .modal-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.55); display: flex; justify-content: center; align-items: center; z-index: 999; padding: 10px; }
   .modal { background: #fff; padding: 18px; border-radius: 12px; max-width: 650px; width: 100%; max-height: 92vh; overflow-y: auto; }
-
   .monthly-wrap { overflow-x: auto; background:#fff; padding:8px; -webkit-overflow-scrolling: touch; }
   .monthly-table { border-collapse: collapse; width: 100%; font-size: 11px; min-width: 900px; }
   .monthly-table th, .monthly-table td { border: 1px solid #333; padding: 3px 4px; text-align: center; }
@@ -65,7 +58,6 @@
   .monthly-table .past-cell { background: #e0e7ff !important; }
   .monthly-table td { height: 22px; }
   .monthly-title { text-align: center; font-size: 15px; font-weight: 700; margin: 6px 0 10px; }
-
   .official-form { width: 100%; max-width: 198mm; margin: 0 auto; background: #fff; color: #000; font-family: 'Iskoola Pota', 'Segoe UI', sans-serif; font-size: 11.5px; line-height: 1.35; }
   .official-form .top-dots { border-bottom: 1.5px dotted #000; margin-bottom: 4px; }
   .official-form .form-title { text-align: center; font-size: 15px; font-weight: 700; text-decoration: underline; margin: 2px 0 6px 0; }
@@ -78,7 +70,6 @@
   .official-table .sign-space { height: 32px; }
   .official-table .sign-space-sm { height: 22px; }
   .official-table .value-line { font-weight: 700; border-bottom: 1px dotted #000; display: inline-block; min-width: 55px; text-align: center; padding: 0 4px; }
-
   @media (max-width: 700px) {
     .grid-2, .grid-3 { grid-template-columns: 1fr; gap: 0; }
     .header h1 { font-size: 15px; }
@@ -92,7 +83,6 @@
     .mobile-cards td { border: none; padding: 5px 4px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .mobile-cards td::before { content: attr(data-label); font-weight: 600; color: #475569; font-size: 12px; }
   }
-
   @media print {
     body * { visibility: hidden; }
     #printArea, #printArea * { visibility: visible; }
@@ -152,9 +142,17 @@
       <input id="sPass" type="password" required minlength="6">
       <button class="btn btn-primary" style="width:100%">Signup කරන්න</button>
     </form>
+
     <div id="authMsg" style="margin-top:12px; text-align:center; font-size:14px;"></div>
-    <div style="margin-top:15px; text-align:center; font-size:12px; color:#64748b;">
-      Default Admin: <b>0700000000</b> / <b>admin123</b>
+
+    <!-- AUTO SETUP BUTTON -->
+    <div style="margin-top:15px; border-top:1px solid #e2e8f0; padding-top:12px;">
+      <button class="btn btn-setup" style="width:100%;" onclick="autoSetupAdmin()">
+        🛠️ පළමු වරට Admin ගිණුම ස්වයංක්‍රීයව සාදන්න
+      </button>
+      <div style="font-size:11px; color:#64748b; text-align:center; margin-top:6px;">
+        Default Admin: <b>0700000000</b> / <b>admin123</b>
+      </div>
     </div>
   </div>
 </div>
@@ -241,7 +239,6 @@
         <div class="card"><h3>📊 නිවාඩු ශේෂය</h3><div id="myBalances" class="stats"></div></div>
         <div class="card"><h3>📆 මගේ ඉකුත් නිවාඩු</h3><div id="myPastSummary" class="stats"></div><div id="myPastTblWrap" class="table-wrap mobile-cards" style="margin-top:12px;"></div></div>
       </div>
-
       <div id="empSectionApply" class="emp-section hidden">
         <div class="card no-print">
           <h3>📝 නව නිවාඩු ඉල්ලුමක්</h3>
@@ -260,7 +257,6 @@
           <div id="reqMsg" style="margin-top:10px; font-size:14px;"></div>
         </div>
       </div>
-
       <div id="empSectionHistory" class="emp-section hidden">
         <div class="card">
           <h3>📋 මගේ නිවාඩු ඉල්ලුම්</h3>
@@ -289,7 +285,6 @@
     <div id="profileModalContent"></div>
   </div>
 </div>
-
 <div id="editUserModal" class="modal-bg hidden">
   <div class="modal">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
@@ -321,16 +316,15 @@
     </form>
   </div>
 </div>
-
 <div id="printArea" class="hidden"></div>
 
-<!-- ========== FIREBASE COMPAT SDK (වඩාත් ස්ථාවරයි) ========== -->
+<!-- ========== FIREBASE SDK ========== -->
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 
 <script>
-/* ================= ඔයාගේ FIREBASE CONFIG ================= */
+/* ================= FIREBASE CONFIG ================= */
 const firebaseConfig = {
   apiKey: "AIzaSyByKFH8tLCi_-oJxqWcbxwc4X7j9oxiyFo",
   authDomain: "leave-system-ffe02.firebaseapp.com",
@@ -384,6 +378,59 @@ async function seedLeaveTypes() {
   }
 }
 
+/* ================= AUTO SETUP ADMIN ================= */
+async function autoSetupAdmin() {
+  const msg = document.getElementById('authMsg');
+  msg.style.color = '#1e3a8a';
+  msg.textContent = '⏳ Admin ගිණුම සාදමින්... රැඳී සිටින්න...';
+
+  try {
+    isSigningUp = true;
+    const adminAuthEmail = '0700000000@leaveapp.com';
+    const adminPass = 'admin123';
+    let uid = null;
+
+    try {
+      const cred = await auth.createUserWithEmailAndPassword(adminAuthEmail, adminPass);
+      uid = cred.user.uid;
+    } catch (err) {
+      if (err.code === 'auth/email-already-in-use') {
+        const cred = await auth.signInWithEmailAndPassword(adminAuthEmail, adminPass);
+        uid = cred.user.uid;
+      } else {
+        throw err;
+      }
+    }
+
+    await db.collection("users").doc(uid).set({
+      uid: uid,
+      phone: '0700000000',
+      email: 'admin@institute.lk',
+      name: 'System Admin',
+      docName: 'System Administrator',
+      appointDate: '2020-01-01',
+      designation: 'සංවර්ධන නිලධාරී I',
+      department: 'පරිපාලන අංශය',
+      photo: '',
+      role: 'admin',
+      status: 'approved',
+      balances: { "1": 12, "2": 14, "3": 15 },
+      used: {}
+    }, { merge: true });
+
+    await seedLeaveTypes();
+    await auth.signOut();
+    isSigningUp = false;
+
+    msg.style.color = '#060';
+    msg.textContent = '✅ Admin ගිණුම සාර්ථකව සාදන ලදී! දැන් 0700000000 / admin123 වලින් පිවිසෙන්න.';
+  } catch (err) {
+    isSigningUp = false;
+    msg.style.color = '#c00';
+    msg.textContent = '❌ දෝෂය: ' + err.code + ' - ' + err.message;
+  }
+}
+
 /* ================= AUTH ================= */
 function switchAuth(type) {
   loginForm.classList.toggle('hidden', type !== 'login');
@@ -400,7 +447,6 @@ async function doSignup(e) {
   const authEmail = phoneToAuthEmail(phone);
 
   try {
-    // පවතින මොබයිල් අංකයක්දැයි බලන්න
     const dup = await db.collection("users").where("phone", "==", phone).get();
     if (!dup.empty) {
       authMsg.style.color='#c00'; authMsg.textContent='මොබයිල් අංකය දැනටමත් ඇත!'; return false;
@@ -417,8 +463,7 @@ async function doSignup(e) {
     });
 
     await db.collection("users").doc(uid).set({
-      uid, phone,
-      email: realEmail,
+      uid, phone, email: realEmail,
       name: sName.value.trim(),
       docName: sDocName.value.trim(),
       appointDate: sAppointDate.value,
@@ -436,7 +481,7 @@ async function doSignup(e) {
     e.target.reset();
   } catch (err) {
     isSigningUp = false;
-    authMsg.style.color='#c00'; authMsg.textContent = 'දෝෂය: ' + err.message;
+    authMsg.style.color='#c00'; authMsg.textContent = 'දෝෂය: ' + err.code + ' - ' + err.message;
   }
   return false;
 }
@@ -448,8 +493,8 @@ async function doLogin(e) {
     await auth.signInWithEmailAndPassword(phoneToAuthEmail(phone), pass);
     authMsg.textContent = '';
   } catch (err) {
-    authMsg.style.color = '#c00';
-    authMsg.textContent = 'දෝෂය: ' + err.code + ' (' + err.message + ')';
+    authMsg.style.color='#c00';
+    authMsg.textContent='දෝෂය: ' + err.code + ' - වැරදි මොබයිල් අංකයක් හෝ මුරපදයක්!';
   }
   return false;
 }
@@ -670,7 +715,6 @@ async function addPastLeave() {
 
 async function delPastLeave(id) {
   if (!confirm('ඉවත් කරන්නද?')) return;
-  const item = pastLeavesCache.find(p => p.id === id);
   await db.collection("pastLeaves").doc(id).delete();
   pastLeavesCache = pastLeavesCache.filter(p => p.id !== id);
   renderPastLeaves();
